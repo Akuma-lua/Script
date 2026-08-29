@@ -1,0 +1,242 @@
+-- Connected Discord-GitHub
+-- My game is a simple game hence why the code is not hard nor advanced.
+-- Teleporting part when the player touches the pad it counts down and teleports
+local part = script.Parent
+local rm = game:GetService("ReplicatedStorage"):WaitForChild("Remev", 10):WaitForChild("Touchedpad")
+local debounce = part:GetAttribute("Debounce")
+local getoutpart = game:WaitForChild("Workspace", 10):WaitForChild("Getoutpart", 10)
+local teleportserv = game:GetService("TeleportService")
+local tweenser = game:GetService("TweenService")
+
+local gameplid = 106928054911934
+
+part.Touched:Connect(function(hit)
+	if hit.Name == "Humanoid" and debounce == false or hit.Name == "LeftFoot" or hit.Name == "RightFoot" or hit.Name == "Left Leg" or hit.Name == "Right Leg" then
+		local char = hit.Parent
+		if char then
+			debounce = true
+			local plr = game.Players:GetPlayerFromCharacter(char)
+			local fadeguifr = plr.PlayerGui:WaitForChild("Fadegui", 10):WaitForChild("Frame")				
+			local gui = plr.PlayerGui:WaitForChild("Countdown", 10)
+			if gui.Enabled == true then
+				return
+			else
+
+				local tweeninfo = TweenInfo.new(1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0)
+				local goal = {Transparency = 0}
+				local tween = tweenser:Create(fadeguifr, tweeninfo, goal)
+
+				gui.Enabled = true
+				gui.Mainframe.Main.Text = "Joining in... 10"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 9"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 8"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 7"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 6"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 5"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 4"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 3"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 2"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining in... 1"
+				task.wait(1)
+				gui.Mainframe.Main.Text = "Joining..."
+				tween:Play()
+				teleportserv:Teleport(gameplid, plr, nil, nil)
+				debounce = false
+			end
+		end
+	end
+end)
+
+-- Serversided script so when the key gets picked up it updates the values
+
+local rem = game:GetService("ReplicatedStorage"):WaitForChild("Rems", 10):WaitForChild("Pickupkey", 10)
+
+rem.OnServerEvent:Connect(function(plr, act)
+	
+	local folder = plr.Name
+	
+	if act == "Pickup" then
+		local folder = game.ReplicatedStorage:WaitForChild(folder, 10)
+			for i, v in ipairs(folder:GetDescendants()) do
+				if v.Value == false then
+					v.Value = true
+				break
+			end
+		end		
+	end
+end)
+
+-- Pick up keys server when the key gets picked up it destroys the key not cheat proof but simple enough for a project
+
+local rem = game:GetService("ReplicatedStorage"):WaitForChild("Rems", 10):WaitForChild("Pickupkey", 10)
+local prox = script.Parent
+local key = prox.Parent.Parent.Parent
+
+prox.Triggered:Connect(function()
+	rem:FireAllClients("Pickedupkey", key)
+	key:Destroy()
+end)
+
+--When the keys are picked up it updates the gui to notify the user how many keys they got
+
+local rem = game:GetService("ReplicatedStorage"):WaitForChild("Rems", 10):WaitForChild("Pickupkey", 10)
+local gui = game.Players.LocalPlayer.PlayerGui:WaitForChild("Requirments", 10):WaitForChild("Mainframe", 10):WaitForChild("Main", 10)
+
+local reps = game:GetService("ReplicatedStorage")
+
+local plr = game.Players.LocalPlayer
+
+local ownedkeys = 0
+
+rem.OnClientEvent:Connect(function(text)
+	rem:FireServer("Pickup")
+	ownedkeys += 1
+	gui.Text = ownedkeys .. "/3"
+end)
+
+-- Spawns the key based on the roll(math.random(1,25), theres 25 spots for the key to spawn
+
+local rem = game:GetService("ReplicatedStorage"):WaitForChild("Rems", 10):WaitForChild("Ready", 10)
+local asset = game:GetService("ReplicatedStorage"):WaitForChild("Assets", 10):WaitForChild("Verydetailedkey", 10)
+
+local isready = game:GetService("ReplicatedStorage"):WaitForChild("IsReady", 10)
+local spawnedkeys = game:GetService("ReplicatedStorage"):WaitForChild("SpawnedKeys", 10)
+
+local spawnplf = game.Workspace	:WaitForChild("Map", 10):WaitForChild("Spawnlocations", 10)
+
+local MAXKEYS = 2
+local keycount = 0
+
+local function spawnkey()
+while keycount <= MAXKEYS do
+task.wait(0.1)
+local roll = math.random(1, 25)
+local spawnloc = spawnplf:WaitForChild("Sp" .. roll)
+	if spawnloc then
+		local key = asset:Clone()
+			key.Parent = game.Workspace
+				key:PivotTo(spawnloc.CFrame)
+			keycount += 1
+		end
+	end
+end
+
+rem.OnServerEvent:Connect(function(plr, act)
+	if act == "ready" then
+		spawnkey()
+		isready.Value = true
+	end
+end)
+
+-- Unlocks the locks if the player has the keys
+
+local reps = game:GetService("ReplicatedStorage")
+local rem = reps:WaitForChild("Rems", 10):WaitForChild("Unlock", 10)
+
+local locksFolder = reps:WaitForChild("Locks", 10) 
+local lock1 = locksFolder:WaitForChild("Lock1")
+local lock2 = locksFolder:WaitForChild("Lock2")
+local lock3 = locksFolder:WaitForChild("Lock3")
+
+rem.OnServerEvent:Connect(function(plr, action, lock)
+	local folder = reps:FindFirstChild(plr.Name)
+	if not folder then return end
+
+	if action == "Unlock" then
+		for i,v in ipairs(folder:GetDescendants()) do
+			if v:IsA("BoolValue") and v.Value == true then
+				v:Destroy()
+
+				if lock == "Lock1" then
+					lock1.Value = true
+				elseif lock == "Lock2" then
+					lock2.Value = true
+				elseif lock == "Lock3" then
+					lock3.Value = true
+				end
+				break
+			end
+		end
+	end
+end)
+
+-- Upon joining the player will be set-up, Adding all the neccesary values and what not.
+
+local rem = game:GetService("ReplicatedStorage"):WaitForChild("Rems", 10):WaitForChild("Plrjoined", 10)
+
+game.Players.PlayerAdded:Connect(function(plr)
+	rem:FireAllClients("plrjoinedq")
+	
+	local folder = Instance.new("Folder")
+	folder.Name = plr.Name
+	folder.Parent = game:GetService("ReplicatedStorage")
+	
+	local key = Instance.new("BoolValue")
+	key.Name = "Key"
+	key.Parent = folder
+	
+	local key2 = Instance.new("BoolValue")
+	key2.Name = "Key2"
+	key2.Parent = folder
+	
+	local key3 = Instance.new("BoolValue")
+	key3.Name = "Key3"
+	key3.Parent = folder
+end)
+
+local reps = game:GetService("ReplicatedStorage")
+local rem = reps:WaitForChild("Rems", 10):WaitForChild("Unlock", 10)
+local prox = script.Parent
+local parent = prox.Parent.Parent.Parent
+local gate = game.Workspace:WaitForChild("Map", 10):WaitForChild("Door", 10):WaitForChild("Door", 10):WaitForChild("Gates", 10)
+
+prox.Triggered:Connect(function(plr)
+	gate:SetAttribute("Lock1", true)
+	parent:Destroy()
+end)
+
+-- End door, On touch enable these functions, its pretty a simple game so not much to do
+local part = script.Parent
+local sound = game:GetService("ReplicatedStorage"):WaitForChild("Sounds", 10):WaitForChild("Talking", 10)
+
+local teleportservice = game:GetService("TeleportService")
+
+local gameid = 139852305363043
+
+part.Touched:Connect(function(hit)
+	if hit.Name == "Humanoid" or hit.Name == "Torso" or hit.Name == "UpperTorso" or hit.Name == "LowerTorso" or hit.Name == "Head" then
+		local char = hit.Parent
+		local plr = game:GetService("Players"):GetPlayerFromCharacter(char)
+		local guit = plr.PlayerGui:WaitForChild("Announcments", 10):WaitForChild("Mainframe", 10):WaitForChild("Main", 10)
+		local gui = plr.PlayerGui:WaitForChild("Announcments", 10)
+		gui.Enabled = true
+		guit.Text = "You have reached the end of the game!, Congrats."
+		local clone = sound:Clone()
+		clone.Parent = plr.PlayerGui
+		clone:Play()
+		clone.Ended:Connect(function()
+			clone:Destroy()
+		end)
+		task.wait(4)
+		guit.Text = "Teleporting back..."
+		local clone = sound:Clone()
+		clone.Parent = plr.PlayerGui
+		clone:Play()
+		clone.Ended:Connect(function()
+			clone:Destroy()
+		end)
+		task.wait(3)
+
+		teleportservice:Teleport(gameid, plr, nil, nil)
+	
+	end
+end)
